@@ -1,0 +1,157 @@
+:root {
+  --bg: #f7f4ee;
+  --card: #ffffff;
+  --text: #1f2a24;
+  --muted: #6b7570;
+  --accent: #1f6b4f;
+  --accent-soft: #e3efe8;
+  --border: #e4ded2;
+  --error: #b42318;
+  --radius: 14px;
+
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color: var(--text);
+  background: var(--bg);
+  line-height: 1.6;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; }
+a { color: var(--accent); }
+h1, h2, h3 { line-height: 1.25; }
+
+.muted { color: var(--muted); }
+.error { color: var(--error); }
+.small { font-size: 0.875rem; }
+.center { text-align: center; }
+
+/* ---------- Buttons ---------- */
+.btn {
+  display: inline-block;
+  padding: 10px 18px;
+  border: 1px solid var(--accent);
+  border-radius: 8px;
+  background: var(--accent);
+  color: #fff;
+  font: inherit;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+.btn:disabled { opacity: 0.6; cursor: default; }
+.btn--secondary { background: transparent; color: var(--accent); }
+.btn--ghost { background: transparent; color: var(--muted); border-color: var(--border); padding: 6px 12px; font-weight: 500; }
+.btn--full { width: 100%; }
+
+.badge {
+  background: var(--accent-soft);
+  color: var(--accent);
+  border-radius: 999px;
+  padding: 2px 10px;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+/* ---------- Forms ---------- */
+input {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font: inherit;
+  background: #fff;
+}
+label { font-weight: 600; font-size: 0.9rem; }
+
+/* ---------- Signed-in layout ---------- */
+.topbar {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  padding: 12px 24px;
+  background: var(--card);
+  border-bottom: 1px solid var(--border);
+}
+.brand { font-weight: 700; color: var(--accent); text-decoration: none; font-size: 1.1rem; }
+.topbar__nav { display: flex; gap: 16px; flex: 1; }
+.topbar__nav a { color: var(--muted); text-decoration: none; font-weight: 500; }
+.topbar__nav a.active { color: var(--accent); }
+.topbar__user { display: flex; align-items: center; gap: 10px; }
+
+.page {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 32px 20px 64px;
+}
+
+.card-grid { display: grid; gap: 16px; margin-top: 24px; }
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 24px;
+}
+.card h2 { margin-top: 0; }
+.card--primary { border-color: var(--accent); }
+
+/* ---------- Landing ---------- */
+.landing { max-width: 960px; margin: 0 auto; padding: 72px 20px; }
+.landing__hero { max-width: 640px; }
+.landing__hero h1 { font-size: 2.6rem; margin: 8px 0 16px; }
+.eyebrow { color: var(--accent); font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; font-size: 0.8rem; margin: 0; }
+.lead { font-size: 1.15rem; color: var(--muted); }
+.landing__actions { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin: 24px 0 8px; }
+.features { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-top: 56px; }
+.feature { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; }
+.feature h3 { margin: 0 0 6px; color: var(--accent); }
+.feature p { margin: 0; color: var(--muted); }
+
+/* ---------- Login / sign-up ---------- */
+.auth-page { min-height: 100vh; display: grid; place-items: center; padding: 24px; }
+.auth-card {
+  width: 100%;
+  max-width: 400px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.auth-card h1 { margin: 8px 0 8px; font-size: 1.5rem; }
+.auth-card .btn--full { margin-top: 8px; }
+.divider { text-align: center; color: var(--muted); font-size: 0.85rem; margin: 8px 0 0; }
+
+/* ---------- Reader ---------- */
+.verse-search { display: flex; gap: 8px; align-items: center; margin: 16px 0 24px; }
+.verse-search input { flex: 1; }
+
+.verse-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 24px;
+}
+.verse-card__key { font-size: 0.85rem; color: var(--accent); font-weight: 600; }
+.verse-card__arabic {
+  font-family: "Amiri Quran", "Amiri", serif;
+  font-size: 2rem;
+  line-height: 2.4;
+  text-align: right;
+  margin: 12px 0 20px;
+}
+.verse-card__translation p { margin: 0 0 4px; font-size: 1.05rem; }
+.source { font-size: 0.8rem; color: var(--muted); }
+.verse-card__tafsir { margin-top: 20px; border-top: 1px solid var(--border); padding-top: 12px; }
+.verse-card__tafsir summary { cursor: pointer; color: var(--accent); font-weight: 600; }
+.tafsir-body { margin-top: 12px; }
+.tafsir-body h2 { font-size: 1.1rem; }
+/* Each paragraph picks its own direction, so Arabic quotes inside the tafsir read right-to-left. */
+.tafsir-body p { unicode-bidi: plaintext; text-align: start; }
+
+@media (max-width: 640px) {
+  .topbar { flex-wrap: wrap; gap: 12px; }
+  .topbar__user .muted { display: none; }
+  .landing__hero h1 { font-size: 2rem; }
+}

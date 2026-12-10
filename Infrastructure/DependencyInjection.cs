@@ -1,5 +1,10 @@
+using Application.Common;
 using Application.Quran;
+using Infrastructure.Identity;
+using Infrastructure.Persistence;
 using Infrastructure.QuranFoundation;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
@@ -9,6 +14,14 @@ namespace Infrastructure;
 public static class DependencyInjection
 {
     public static IServiceCollection AddInfrastructure(this IServiceCollection services, IConfiguration configuration)
+    {
+        AddQuranFoundation(services, configuration);
+        AddPersistence(services, configuration);
+        AddIdentity(services, configuration);
+        return services;
+    }
+
+    private static void AddQuranFoundation(IServiceCollection services, IConfiguration configuration)
     {
         services.Configure<QuranFoundationOptions>(configuration.GetSection(QuranFoundationOptions.SectionName));
 
@@ -31,7 +44,40 @@ public static class DependencyInjection
                 client.Timeout = TimeSpan.FromSeconds(20);
             })
             .AddHttpMessageHandler<QuranFoundationAuthHandler>();
+    }
 
-        return services;
+    private static void AddPersistence(IServiceCollection services, IConfiguration configuration)
+    {
+        var raw = configuration.GetConnectionString(ConnectionStrings.DatabaseName);
+        if (string.IsNullOrWhiteSpace(raw))
+        {
+            throw new InvalidOperationException(
+                "The database connection string is missing. Set it with: " +
+                "dotnet user-secrets set \"ConnectionStrings:Database\" \"<your Neon connection string>\" --project api");
+        }
+
+        services.AddDbContext<AppDbContext>(options =>
+            options.UseNpgsql(ConnectionStrings.Normalise(raw)));
+    }
+
+    private static void AddIdentity(IServiceCollection services, IConfiguration configuration)
+    {
+        services.Configure<DemoAccountOptions>(configuration.GetSection(DemoAccountOptions.SectionName));
+
+        // Email + password accounts with bearer tokens (used by the React app).
+        services
+            .AddIdentityApiEndpoints<ApplicationUser>(options =>
+            {
+                options.User.RequireUniqueEmail = true;
+                options.Password.RequiredLength = 8;
+                options.Password.RequireDigit = false;
+                options.Password.RequireLowercase = false;
+                options.Password.RequireUppercase = false;
+                options.Password.RequireNonAlphanumeric = false;
+            })
+            .AddEntityFrameworkStores<AppDbContext>();
+
+        services.AddHttpContextAccessor();
+        services.AddScoped<ICurrentUser, CurrentUser>();
     }
 }
