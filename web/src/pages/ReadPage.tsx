@@ -1,5 +1,7 @@
 import { useEffect, useState, type FormEvent } from "react";
+import { useSearchParams } from "react-router";
 import { getVerseStudy } from "../api/verses";
+import { ExplainPanel } from "../components/ExplainPanel";
 import { VerseCard } from "../components/VerseCard";
 import type { VerseStudy } from "../types/quran";
 
@@ -8,9 +10,11 @@ type LoadState =
   | { status: "error"; message: string }
   | { status: "ready"; verse: VerseStudy };
 
+/** Free reading: open any verse, with its tafsir and the Explain button. */
 export function ReadPage() {
-  const [verseKey, setVerseKey] = useState("2:286");
-  const [input, setInput] = useState("2:286");
+  const [params, setParams] = useSearchParams();
+  const verseKey = params.get("verse") ?? "2:286";
+  const [input, setInput] = useState(verseKey);
   const [state, setState] = useState<LoadState>({ status: "loading" });
 
   useEffect(() => {
@@ -31,7 +35,7 @@ export function ReadPage() {
     const trimmed = input.trim();
     if (!trimmed || trimmed === verseKey) return;
     setState({ status: "loading" });
-    setVerseKey(trimmed);
+    setParams({ verse: trimmed });
   }
 
   return (
@@ -45,7 +49,15 @@ export function ReadPage() {
 
       {state.status === "loading" && <p className="muted">Loading…</p>}
       {state.status === "error" && <p className="error">{state.message}</p>}
-      {state.status === "ready" && <VerseCard verse={state.verse} />}
+      {state.status === "ready" && (
+        <>
+          <VerseCard verse={state.verse} />
+          <div className="read__explain">
+            {/* key resets the panel when another verse is opened */}
+            <ExplainPanel key={state.verse.verseKey} verseKey={state.verse.verseKey} />
+          </div>
+        </>
+      )}
     </>
   );
 }

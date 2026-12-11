@@ -19,11 +19,12 @@ export function AppLayout() {
         <NavLink to="/app" className="brand">Tadabbur AI</NavLink>
         <nav className="topbar__nav">
           <NavLink to="/app" end>Home</NavLink>
+          <NavLink to="/app/session">Today</NavLink>
           <NavLink to="/app/read">Read</NavLink>
+          <NavLink to="/app/reflections">Reflections</NavLink>
         </nav>
         <div className="topbar__user">
-          {user?.isDemo && <span className="badge">Demo</span>}
-          <span className="muted small">{user?.email}</span>
+          {user?.isDemo ? <span className="badge">Demo</span> : <span className="muted small">{user?.email}</span>}
           <button className="btn btn--ghost" onClick={handleLogout}>Log out</button>
         </div>
       </header>

@@ -9,6 +9,7 @@ internal sealed record VerseByKeyResponse(
 
 internal sealed record QfVerse(
     [property: JsonPropertyName("verse_key")] string VerseKey,
+    [property: JsonPropertyName("verse_number")] int VerseNumber,
     [property: JsonPropertyName("text_uthmani")] string? TextUthmani,
     [property: JsonPropertyName("translations")] List<QfTranslation>? Translations);
 
@@ -33,3 +34,5 @@ internal sealed record QfTranslationResource(
     [property: JsonPropertyName("name")] string? Name,
     [property: JsonPropertyName("author_name")] string? AuthorName,
     [property: JsonPropertyName("language_name")] string? LanguageName);    
+internal sealed record ChapterVersesResponse(
+    [property: JsonPropertyName("verses")] List<QfVerse>? Verses);

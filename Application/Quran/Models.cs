@@ -16,5 +16,13 @@ public sealed record VerseStudyDto(
     VerseTranslation? Translation,
     VerseTafsir? Tafsir);
 
+/// <summary>One verse inside a passage (no tafsir, to keep passages light).</summary>
+public sealed record PassageVerseDto(
+    string VerseKey,
+    int Surah,
+    int Verse,
+    string ArabicText,
+    VerseTranslation? Translation);
+
 /// <summary>A translation the content source offers, e.g. id 20 = Saheeh International.</summary>
 public sealed record TranslationResource(int Id, string Name, string? AuthorName, string LanguageName);

@@ -8,6 +8,23 @@ namespace Api.Controllers;
 [Route("api/verses")]
 public sealed class VersesController(IVerseStudyService verseStudyService) : ControllerBase
 {
+    /// <summary>Arabic and translation for a range of verses. Example: GET /api/verses/range?from=2:255&amp;to=2:260</summary>
+    [HttpGet("range")]
+    [ProducesResponseType<IReadOnlyList<PassageVerseDto>>(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    public async Task<IActionResult> GetRange([FromQuery] string from, [FromQuery] string to, CancellationToken cancellationToken)
+    {
+        if (!VerseKey.TryParse(from, out var start) || !VerseKey.TryParse(to, out var end) || end.GlobalIndex < start.GlobalIndex)
+        {
+            return Problem(
+                statusCode: StatusCodes.Status400BadRequest,
+                title: "Invalid passage",
+                detail: "Use from=surah:verse&to=surah:verse, e.g. from=2:255&to=2:260.");
+        }
+
+        return Ok(await verseStudyService.GetPassageAsync(VerseRange.Create(start, end), cancellationToken));
+    }
+
     /// <summary>Arabic text, translation and tafsir for one verse. Example: GET /api/verses/2:286</summary>
     [HttpGet("{verseKey}")]
     [ProducesResponseType<VerseStudyDto>(StatusCodes.Status200OK)]

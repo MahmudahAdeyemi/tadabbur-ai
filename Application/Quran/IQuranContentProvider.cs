@@ -14,7 +14,10 @@ public interface IQuranContentProvider
 
     /// <summary>Returns null if the source has no tafsir for this verse.</summary>
     Task<VerseTafsir?> GetTafsirAsync(VerseKey key, CancellationToken cancellationToken = default);
-    
+
+    /// <summary>Arabic text and translation for every verse in a range, in order.</summary>
+    Task<IReadOnlyList<PassageVerseDto>> GetPassageAsync(VerseRange range, CancellationToken cancellationToken = default);
+
     /// <summary>Lists the translations available, optionally only those in one language (e.g. "english").</summary>
     Task<IReadOnlyList<TranslationResource>> GetTranslationResourcesAsync(
         string? language, CancellationToken cancellationToken = default);

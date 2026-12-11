@@ -1,20 +1,90 @@
-import { Link } from "react-router";
-import { useAuth } from "../auth/AuthContext";
+import { Link, Navigate } from "react-router";
+import { planApi } from "../api/plan";
+import { ProgressBar } from "../components/ProgressBar";
+import { useLoad } from "../hooks/useLoad";
+import { formatDate, goalLabels } from "../lib/format";
 
 export function DashboardPage() {
-  const { user } = useAuth();
+  const { state, reload } = useLoad((signal) => planApi.get(signal));
+
+  if (state.status === "loading") return <p className="muted">Loading…</p>;
+  if (state.status === "error") {
+    return (
+      <div className="card">
+        <p className="error">{state.message}</p>
+        <button className="btn btn--secondary" onClick={reload}>Try again</button>
+      </div>
+    );
+  }
+
+  const plan = state.data;
+  if (!plan) return <Navigate to="/app/onboarding" replace />;
+
+  const portion = plan.currentPortion;
 
   return (
     <>
       <h1>Assalamu alaikum</h1>
-      <p className="muted">{user?.isDemo ? "You're exploring the demo account." : user?.email}</p>
+      <p className="muted">Your goal: {goalLabels[plan.goal].title}</p>
+
+      {plan.missedDays > 0 && !plan.completedToday && (
+        <p className="notice">
+          You missed {plan.missedDays === 1 ? "yesterday" : `${plan.missedDays} days`}. No problem.
+          Your plan simply continues from where you stopped.
+        </p>
+      )}
 
       <section className="card-grid">
         <article className="card card--primary">
-          <h2>Today's session</h2>
-          <p>Your personal reading plan will appear here after onboarding.</p>
-          <Link to="/app/read" className="btn">Open the reader</Link>
+          <p className="eyebrow">Today's session</p>
+          {plan.isFinished ? (
+            <>
+              <h2>You've read the whole Quran. Alhamdulillah!</h2>
+              <Link to="/app/onboarding" className="btn">Start a new plan</Link>
+            </>
+          ) : plan.completedToday ? (
+            <>
+              <h2>Done for today ✓</h2>
+              <p className="muted">Next up: {portion?.label}. See you tomorrow, in sha Allah.</p>
+              <Link to="/app/session" className="btn btn--secondary">Read ahead anyway</Link>
+            </>
+          ) : (
+            <>
+              <h2>{portion?.label}</h2>
+              <p className="muted">
+                {portion?.verseCount} verses · about {portion?.estimatedMinutes} min
+              </p>
+              <Link to="/app/session" className="btn">Start</Link>
+            </>
+          )}
         </article>
+
+        <article className="card">
+          <p className="eyebrow">Your progress</p>
+          <p className="stat">
+            <strong>{plan.sessionsCompleted}</strong> {plan.sessionsCompleted === 1 ? "session" : "sessions"} completed ·{" "}
+            <strong>{plan.versesRead.toLocaleString()}</strong> of {plan.totalVerses.toLocaleString()} verses
+          </p>
+          <ProgressBar value={plan.versesRead * 100 / plan.totalVerses} label="Verses read" />
+          {plan.goal === "CompleteQuran" && !plan.isFinished && (
+            <p className="muted small">At one session a day, you'll finish around {formatDate(plan.projectedFinishDate)}.</p>
+          )}
+        </article>
+
+        <div className="card-row">
+          <Link to="/app/reflections" className="card card--link">
+            <h3>My reflections</h3>
+            <p className="muted small">Your private journal</p>
+          </Link>
+          <Link to="/app/read" className="card card--link">
+            <h3>Free reading</h3>
+            <p className="muted small">Open any verse</p>
+          </Link>
+        </div>
+
+        <p className="small center">
+          <Link to="/app/onboarding">Change my plan</Link>
+        </p>
       </section>
     </>
   );

@@ -1,7 +1,13 @@
 using Application.Common;
 using Application.Quran;
+using Application.Reading;
+using Application.Reflections;
+using Application.Study;
+using Infrastructure.Common;
+using Infrastructure.Gemini;
 using Infrastructure.Identity;
 using Infrastructure.Persistence;
+using Infrastructure.Persistence.Repositories;
 using Infrastructure.QuranFoundation;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
@@ -15,9 +21,13 @@ public static class DependencyInjection
 {
     public static IServiceCollection AddInfrastructure(this IServiceCollection services, IConfiguration configuration)
     {
+        services.AddMemoryCache();
+        services.AddSingleton<IClock, SystemClock>();
+
         AddQuranFoundation(services, configuration);
+        AddGemini(services, configuration);
         AddPersistence(services, configuration);
-        AddIdentity(services, configuration);
+        AddIdentity(services);
         return services;
     }
 
@@ -46,6 +56,18 @@ public static class DependencyInjection
             .AddHttpMessageHandler<QuranFoundationAuthHandler>();
     }
 
+    private static void AddGemini(IServiceCollection services, IConfiguration configuration)
+    {
+        services.Configure<GeminiOptions>(configuration.GetSection(GeminiOptions.SectionName));
+
+        services.AddHttpClient<IAiTextGenerator, GeminiTextGenerator>((sp, client) =>
+        {
+            var opts = sp.GetRequiredService<IOptions<GeminiOptions>>().Value;
+            client.BaseAddress = new Uri(opts.BaseUrl.TrimEnd('/') + "/");
+            client.Timeout = TimeSpan.FromSeconds(opts.TimeoutSeconds);
+        });
+    }
+
     private static void AddPersistence(IServiceCollection services, IConfiguration configuration)
     {
         var raw = configuration.GetConnectionString(ConnectionStrings.DatabaseName);
@@ -58,12 +80,13 @@ public static class DependencyInjection
 
         services.AddDbContext<AppDbContext>(options =>
             options.UseNpgsql(ConnectionStrings.Normalise(raw)));
+
+        services.AddScoped<IReadingPlanRepository, ReadingPlanRepository>();
+        services.AddScoped<IReflectionRepository, ReflectionRepository>();
     }
 
-    private static void AddIdentity(IServiceCollection services, IConfiguration configuration)
+    private static void AddIdentity(IServiceCollection services)
     {
-        services.Configure<DemoAccountOptions>(configuration.GetSection(DemoAccountOptions.SectionName));
-
         // Email + password accounts with bearer tokens (used by the React app).
         services
             .AddIdentityApiEndpoints<ApplicationUser>(options =>

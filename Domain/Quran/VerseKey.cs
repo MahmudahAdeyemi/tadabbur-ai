@@ -43,5 +43,14 @@ public readonly record struct VerseKey
         return true;
     }
 
+    /// <summary>Position in the whole Quran (1:1 is 0).</summary>
+    public int GlobalIndex => SurahMetadata.ToGlobalIndex(Surah, Verse);
+
+    public static VerseKey FromGlobalIndex(int index)
+    {
+        var (surah, verse) = SurahMetadata.FromGlobalIndex(index);
+        return new VerseKey(surah, verse);
+    }
+
     public override string ToString() => $"{Surah}:{Verse}";
 }

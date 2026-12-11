@@ -2,7 +2,7 @@ using Infrastructure.Identity;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.Extensions.Options;
+using Microsoft.AspNetCore.RateLimiting;
 
 namespace Api.Controllers;
 
@@ -14,18 +14,16 @@ namespace Api.Controllers;
 [Route("api/auth")]
 public sealed class AuthController(
     UserManager<ApplicationUser> userManager,
-    SignInManager<ApplicationUser> signInManager,
-    IOptions<DemoAccountOptions> demoOptions) : ControllerBase
+    SignInManager<ApplicationUser> signInManager) : ControllerBase
 {
-    /// <summary>Signs in to the shared demo account. Returns the same tokens as /api/auth/login.</summary>
+    /// <summary>Creates a fresh demo account and signs in to it. Returns the same tokens as /api/auth/login.</summary>
     [HttpPost("demo")]
     [AllowAnonymous]
+    [EnableRateLimiting(RateLimits.Demo)]
     [ProducesResponseType(StatusCodes.Status200OK)]
     public async Task<IActionResult> Demo()
     {
-        var demo = await userManager.FindByEmailAsync(demoOptions.Value.Email);
-        if (demo is null || !demo.IsDemo)
-            return Problem(statusCode: StatusCodes.Status503ServiceUnavailable, title: "The demo account is not available.");
+        var demo = await DemoAccounts.CreateAsync(userManager);
 
         // Writing a bearer sign-in produces the token JSON response.
         signInManager.AuthenticationScheme = IdentityConstants.BearerScheme;
