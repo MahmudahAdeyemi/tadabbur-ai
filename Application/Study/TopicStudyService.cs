@@ -64,7 +64,7 @@ public sealed class TopicStudyService(
     private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
 
     public const string Disclaimer =
-        "Study notes to help you prepare. Not a finished khutbah. Every point is based on the verses and tafsir shown, but please check with a qualified scholar before teaching.";
+        "Study notes to help you prepare. Not a finished khutbah. Every point is based only on the verses (and tafsir, where available) shown, but please check with a qualified scholar before teaching.";
 
     public IReadOnlyList<TopicSuggestionDto> GetSuggestions() =>
         TopicCatalog.ForWeek(clock.Today)
@@ -95,9 +95,11 @@ public sealed class TopicStudyService(
             .OfType<LoadedVerse>()
             .ToList();
 
-        var grounded = verses.Where(v => v.Translation is not null && v.TafsirText is not null).ToList();
+        // Every verse needs its translation. Tafsir is used wherever the source has it
+        // (the Quran Foundation test environment only has part of the tafsir data).
+        var grounded = verses.Where(v => v.Translation is not null).ToList();
         if (grounded.Count == 0)
-            throw new ValidationException("We couldn't load tafsir for the verses on this topic. Please try another topic.");
+            throw new ValidationException("We couldn't load the verses for this topic. Please try again or pick another topic.");
 
         // Step 2: build the outline from those sources only.
         var outline = await BuildOutlineAsync(displayTopic, grounded, cancellationToken);
@@ -168,8 +170,8 @@ public sealed class TopicStudyService(
             StudyPrompts.OutlineUser(topic, verses.Select(v => (
                 v.Key.ToString(),
                 v.Translation!.Text,
-                Truncate(v.TafsirText!, TafsirExcerptChars),
-                v.TafsirSource ?? "Tafsir"))),
+                v.TafsirText is null ? NoTafsir : Truncate(v.TafsirText, TafsirExcerptChars),
+                v.TafsirSource ?? "none"))),
             StudyPrompts.OutlineSchema,
             Temperature: 0.3,
             MaxOutputTokens: 4096), cancellationToken);
@@ -196,6 +198,8 @@ public sealed class TopicStudyService(
             (answer.ReflectionQuestions ?? []).Select(Clean).Where(q => q.Length > 0).Take(3).ToList(),
             Clean(answer.ClosingReminder));
     }
+
+    private const string NoTafsir = "(No tafsir is available for this verse. Use only its translation.)";
 
     private static string Clean(string? text) => StudyAssistantService.StripArabic((text ?? string.Empty).Trim());
 

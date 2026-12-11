@@ -1,3 +1,4 @@
+using Domain.Memorisation;
 using Domain.Reading;
 using Domain.Reflections;
 using Infrastructure.Identity;
@@ -16,6 +17,7 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options)
 {
     public DbSet<ReadingPlan> ReadingPlans => Set<ReadingPlan>();
     public DbSet<Reflection> Reflections => Set<Reflection>();
+    public DbSet<MemorisationEntry> MemorisationEntries => Set<MemorisationEntry>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {

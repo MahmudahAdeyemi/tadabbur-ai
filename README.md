@@ -13,6 +13,11 @@ Built for the BuildGood Ramadan Global Buildathon 2026.
 - **Explain this verse**: Gemini explains the verse **using only its tafsir** (Ibn Kathir), shows the source,
   answers follow-up questions, and refers ruling (fatwa) questions to a qualified scholar.
 - **Reflections**: a private journal. Reflections are never sent to the AI.
+- **Topic Study / Khutbah Prep**: pick a suggested topic for this Friday (hand-picked verses) or type your own;
+  get the verses with their tafsir and an outline (introduction, 3 points with supporting verses, questions,
+  closing reminder) that may only cite those verses. Clearly labelled as study notes, not a finished khutbah.
+- **Memorise**: choose any surah, listen with repeat (Mishary Rashid Alafasy), practise with hide-and-reveal,
+  and mark each verse; the dashboard shows where to continue.
 - **No guilt**: missing a day loses nothing; the plan continues where you stopped.
 
 ## AI safety rules

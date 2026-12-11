@@ -6,6 +6,7 @@ import { SessionPage } from "../pages/SessionPage";
 import { TopicStudyPage } from "../pages/TopicStudyPage";
 import { LandingPage } from "../pages/LandingPage";
 import { LoginPage } from "../pages/LoginPage";
+import { MemorisePage } from "../pages/MemorisePage";
 import { ReadPage } from "../pages/ReadPage";
 import { RegisterPage } from "../pages/RegisterPage";
 import { AppLayout } from "./AppLayout";
@@ -36,6 +37,7 @@ export const router = createBrowserRouter([
           { path: "read", element: <ReadPage /> },
           { path: "reflections", element: <JournalPage /> },
           { path: "topics", element: <TopicStudyPage /> },
+          { path: "memorise", element: <MemorisePage /> },
         ],
       },
     ],

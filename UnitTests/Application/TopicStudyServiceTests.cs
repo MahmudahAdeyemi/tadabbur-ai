@@ -17,6 +17,7 @@ public class TopicStudyServiceTests
     private sealed class FakeContent : IQuranContentProvider
     {
         public List<string> Fetched { get; } = [];
+        public bool HasTafsir { get; init; } = true;
 
         public Task<(VerseText Verse, VerseTranslation? Translation)?> GetVerseWithTranslationAsync(VerseKey key, CancellationToken ct = default)
         {
@@ -25,7 +26,7 @@ public class TopicStudyServiceTests
         }
 
         public Task<VerseTafsir?> GetTafsirAsync(VerseKey key, CancellationToken ct = default) =>
-            Task.FromResult<VerseTafsir?>(new VerseTafsir($"<p>Tafsir of {key}</p>", "Ibn Kathir (Abridged)"));
+            Task.FromResult<VerseTafsir?>(HasTafsir ? new VerseTafsir($"<p>Tafsir of {key}</p>", "Ibn Kathir (Abridged)") : null);
 
         public Task<IReadOnlyList<PassageVerseDto>> GetPassageAsync(VerseRange range, CancellationToken ct = default) =>
             Task.FromResult<IReadOnlyList<PassageVerseDto>>([]);
@@ -113,6 +114,17 @@ public class TopicStudyServiceTests
         Assert.False(result.IsSuggestedTopic);
         Assert.Equal(["4:135", "5:8"], result.Verses.Select(v => v.VerseKey));
         Assert.Equal(2, ai.Requests.Count);
+    }
+
+    [Fact]
+    public async Task Works_when_the_source_has_no_tafsir_for_the_verses()
+    {
+        var ai = new FakeAi(_ => Outline("2:153"));
+        var result = await Create(new FakeContent { HasTafsir = false }, ai).StudyAsync(new TopicStudyRequest("patience"));
+
+        Assert.Single(result.Outline.Points);
+        Assert.All(result.Verses, v => Assert.Null(v.TafsirExcerpt));
+        Assert.Contains("No tafsir is available for this verse", ai.Requests[0].UserMessage);
     }
 
     [Fact]

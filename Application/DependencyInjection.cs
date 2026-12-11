@@ -1,3 +1,4 @@
+using Application.Memorisation;
 using Application.Quran;
 using Application.Reading;
 using Application.Reflections;
@@ -17,6 +18,7 @@ public static class DependencyInjection
         services.AddScoped<IReflectionService, ReflectionService>();
         services.AddScoped<IStudyAssistantService, StudyAssistantService>();
         services.AddScoped<ITopicStudyService, TopicStudyService>();
+        services.AddScoped<IMemorisationService, MemorisationService>();
         return services;
     }
 }

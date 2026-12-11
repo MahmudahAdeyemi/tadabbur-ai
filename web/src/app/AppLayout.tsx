@@ -21,6 +21,7 @@ export function AppLayout() {
           <NavLink to="/app" end>Home</NavLink>
           <NavLink to="/app/session">Today</NavLink>
           <NavLink to="/app/topics">Topic Study</NavLink>
+          <NavLink to="/app/memorise">Memorise</NavLink>
           <NavLink to="/app/read">Read</NavLink>
           <NavLink to="/app/reflections">Reflections</NavLink>
         </nav>

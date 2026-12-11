@@ -306,3 +306,47 @@ textarea {
   body, .page { background: #fff; }
   .card { border: 0; padding: 0; }
 }
+
+/* ---------- Memorise ---------- */
+select {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font: inherit;
+  background: #fff;
+}
+.memorise-picker { display: grid; gap: 10px; margin: 16px 0 20px; }
+.topic-chip--active { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+
+.memorise-toolbar { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 12px; }
+.memorise-toolbar h2 { margin: 0; }
+.memorise-toolbar > div:first-child { flex: 1; min-width: 220px; }
+.memorise-toolbar .small { margin: 0; }
+.memorise-controls { display: grid; gap: 10px; align-content: start; }
+.segmented { display: inline-flex; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+.segmented button { border: 0; background: #fff; padding: 8px 14px; font: inherit; cursor: pointer; }
+.segmented button[aria-pressed="true"] { background: var(--accent); color: #fff; }
+.checkbox { display: flex; align-items: center; gap: 8px; font-weight: 500; }
+.checkbox input { width: auto; }
+
+.memorise-verse { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px 20px; }
+.memorise-verse--done { border-color: var(--accent); }
+.memorise-verse__header { display: flex; align-items: center; gap: 10px; }
+.memorise-verse .verse-card__arabic { font-size: 1.75rem; margin: 8px 0; }
+.memorise-verse__actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+.memorise-hidden {
+  width: 100%;
+  margin: 10px 0;
+  padding: 28px 12px;
+  border: 2px dashed var(--border);
+  border-radius: 10px;
+  background: #fbfaf7;
+  color: var(--muted);
+  font: inherit;
+  cursor: pointer;
+}
+.memorise-hidden:hover { border-color: var(--accent); color: var(--accent); }
+.badge--amber { background: #fff3dc; color: #9a6200; }
+.memorise-pager { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 24px; }
+.memorise-toolbar .progress { margin-top: 10px; }

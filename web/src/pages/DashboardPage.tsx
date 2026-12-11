@@ -1,11 +1,14 @@
 import { Link, Navigate } from "react-router";
+import { memoriseApi } from "../api/memorise";
 import { planApi } from "../api/plan";
 import { ProgressBar } from "../components/ProgressBar";
-import { useLoad } from "../hooks/useLoad";
+import { useLoad, type LoadState } from "../hooks/useLoad";
+import type { MemorisationProgress } from "../types/memorise";
 import { formatDate, goalLabels } from "../lib/format";
 
 export function DashboardPage() {
   const { state, reload } = useLoad((signal) => planApi.get(signal));
+  const { state: memorise } = useLoad((signal) => memoriseApi.progress(signal));
 
   if (state.status === "loading") return <p className="muted">Loading…</p>;
   if (state.status === "error") {
@@ -77,6 +80,8 @@ export function DashboardPage() {
           <p className="muted small">Verses on any topic, with their tafsir and an outline.</p>
         </Link>
 
+        <MemoriseCard state={memorise} />
+
         <div className="card-row">
           <Link to="/app/reflections" className="card card--link">
             <h3>My reflections</h3>
@@ -93,5 +98,26 @@ export function DashboardPage() {
         </p>
       </section>
     </>
+  );
+}
+
+function MemoriseCard({ state }: { state: LoadState<MemorisationProgress> }) {
+  const p = state.status === "ready" ? state.data : null;
+  const to = p?.lastSurah ? `/app/memorise?surah=${p.lastSurah}&from=${Math.max(1, (p.nextVerse ?? 1) - ((p.nextVerse ?? 1) - 1) % 20)}` : "/app/memorise";
+  return (
+    <Link to={to} className="card card--link">
+      <p className="eyebrow">Memorise</p>
+      {p?.lastSurahName ? (
+        <>
+          <h3>Continue: {p.lastSurahName}{p.nextVerse ? `, verse ${p.nextVerse}` : " ✓"}</h3>
+          <p className="muted small">{p.totalMemorised} {p.totalMemorised === 1 ? "verse" : "verses"} memorised so far</p>
+        </>
+      ) : (
+        <>
+          <h3>Start memorising</h3>
+          <p className="muted small">Listen, practise and track the verses you know by heart.</p>
+        </>
+      )}
+    </Link>
   );
 }

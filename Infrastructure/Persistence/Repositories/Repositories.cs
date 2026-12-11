@@ -1,5 +1,7 @@
+using Application.Memorisation;
 using Application.Reading;
 using Application.Reflections;
+using Domain.Memorisation;
 using Domain.Reading;
 using Domain.Reflections;
 using Microsoft.EntityFrameworkCore;
@@ -37,6 +39,30 @@ public sealed class ReflectionRepository(AppDbContext db) : IReflectionRepositor
     public void Add(Reflection reflection) => db.Reflections.Add(reflection);
 
     public void Remove(Reflection reflection) => db.Reflections.Remove(reflection);
+
+    public Task SaveChangesAsync(CancellationToken cancellationToken = default) => db.SaveChangesAsync(cancellationToken);
+}
+
+public sealed class MemorisationRepository(AppDbContext db) : IMemorisationRepository
+{
+    public async Task<IReadOnlyList<MemorisationEntry>> ListForSurahAsync(Guid userId, int surah, CancellationToken cancellationToken = default) =>
+        await db.MemorisationEntries.AsNoTracking()
+            .Where(e => e.UserId == userId && e.Surah == surah)
+            .ToListAsync(cancellationToken);
+
+    public Task<MemorisationEntry?> GetAsync(Guid userId, int surah, int verse, CancellationToken cancellationToken = default) =>
+        db.MemorisationEntries.SingleOrDefaultAsync(e => e.UserId == userId && e.Surah == surah && e.Verse == verse, cancellationToken);
+
+    public Task<MemorisationEntry?> GetLatestAsync(Guid userId, CancellationToken cancellationToken = default) =>
+        db.MemorisationEntries.AsNoTracking()
+            .Where(e => e.UserId == userId)
+            .OrderByDescending(e => e.UpdatedAt)
+            .FirstOrDefaultAsync(cancellationToken);
+
+    public Task<int> CountMemorisedAsync(Guid userId, CancellationToken cancellationToken = default) =>
+        db.MemorisationEntries.CountAsync(e => e.UserId == userId && e.Status == MemorisationStatus.Memorised, cancellationToken);
+
+    public void Add(MemorisationEntry entry) => db.MemorisationEntries.Add(entry);
 
     public Task SaveChangesAsync(CancellationToken cancellationToken = default) => db.SaveChangesAsync(cancellationToken);
 }

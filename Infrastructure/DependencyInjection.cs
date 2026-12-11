@@ -1,4 +1,5 @@
 using Application.Common;
+using Application.Memorisation;
 using Application.Quran;
 using Application.Reading;
 using Application.Reflections;
@@ -9,6 +10,7 @@ using Infrastructure.Identity;
 using Infrastructure.Persistence;
 using Infrastructure.Persistence.Repositories;
 using Infrastructure.QuranFoundation;
+using Infrastructure.Recitation;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
@@ -26,6 +28,9 @@ public static class DependencyInjection
 
         AddQuranFoundation(services, configuration);
         AddGemini(services, configuration);
+
+        services.Configure<RecitationOptions>(configuration.GetSection(RecitationOptions.SectionName));
+        services.AddSingleton<IRecitationAudio, RecitationAudio>();
         AddPersistence(services, configuration);
         AddIdentity(services);
         return services;
@@ -83,6 +88,7 @@ public static class DependencyInjection
 
         services.AddScoped<IReadingPlanRepository, ReadingPlanRepository>();
         services.AddScoped<IReflectionRepository, ReflectionRepository>();
+        services.AddScoped<IMemorisationRepository, MemorisationRepository>();
     }
 
     private static void AddIdentity(IServiceCollection services)
