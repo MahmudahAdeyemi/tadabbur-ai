@@ -20,6 +20,7 @@ export function AppLayout() {
         <nav className="topbar__nav">
           <NavLink to="/app" end>Home</NavLink>
           <NavLink to="/app/session">Today</NavLink>
+          <NavLink to="/app/topics">Topic Study</NavLink>
           <NavLink to="/app/read">Read</NavLink>
           <NavLink to="/app/reflections">Reflections</NavLink>
         </nav>

@@ -265,3 +265,44 @@ textarea {
   .topbar__nav { order: 3; flex: 1 0 100%; overflow-x: auto; white-space: nowrap; }
   .passage-verse { padding: 16px; }
 }
+
+/* ---------- Topic Study ---------- */
+.small-heading { font-size: 0.9rem; margin: 0 0 8px; color: var(--muted); font-weight: 600; }
+.topic-suggestions { margin-bottom: 24px; }
+.topic-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.topic-chip {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 8px 14px;
+  font: inherit;
+  cursor: pointer;
+}
+.topic-chip:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
+.topic-chip:disabled { opacity: 0.6; cursor: default; }
+
+.notice--warning { background: #fff7e6; border: 1px solid #f3d19c; }
+.topic-notes { display: grid; gap: 16px; }
+.topic-notes__header { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.topic-notes__header h2 { margin: 0; }
+.topic-notes__actions { display: flex; gap: 8px; }
+.topic-notes h3 { margin: 0 0 8px; }
+.topic-notes .card p { margin: 0 0 8px; }
+.topic-notes ul { margin: 0; padding-left: 20px; }
+.outline-point__verse {
+  margin: 12px 0 0;
+  padding: 12px 16px;
+  border-left: 3px solid var(--accent);
+  background: #f9fbfa;
+  border-radius: 0 8px 8px 0;
+}
+.outline-point__arabic { font-family: "Amiri Quran", "Amiri", serif; font-size: 1.4rem; line-height: 2.2; text-align: right; }
+.topic-sources summary { cursor: pointer; color: var(--accent); font-weight: 600; }
+.topic-source { border-top: 1px solid var(--border); padding-top: 10px; margin-top: 10px; }
+.card--feature { border-color: var(--accent); background: linear-gradient(135deg, #ffffff, var(--accent-soft)); }
+
+@media print {
+  .topbar, .verse-search, .topic-suggestions, .topic-notes__actions, .eyebrow { display: none !important; }
+  body, .page { background: #fff; }
+  .card { border: 0; padding: 0; }
+}

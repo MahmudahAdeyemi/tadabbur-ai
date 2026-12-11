@@ -16,6 +16,7 @@ public static class DependencyInjection
         services.AddScoped<IReadingPlanService, ReadingPlanService>();
         services.AddScoped<IReflectionService, ReflectionService>();
         services.AddScoped<IStudyAssistantService, StudyAssistantService>();
+        services.AddScoped<ITopicStudyService, TopicStudyService>();
         return services;
     }
 }

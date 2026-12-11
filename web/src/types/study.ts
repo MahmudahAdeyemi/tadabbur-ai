@@ -27,3 +27,38 @@ export interface Reflection {
   text: string;
   createdAt: string;
 }
+
+export interface TopicSuggestion {
+  slug: string;
+  title: string;
+  description: string;
+}
+
+export interface TopicVerse {
+  verseKey: string;
+  surahName: string;
+  arabicText: string;
+  translation: string | null;
+  translationSource: string | null;
+  tafsirExcerpt: string | null;
+  tafsirSource: string | null;
+}
+
+export interface OutlinePoint {
+  title: string;
+  explanation: string;
+  verseKeys: string[];
+}
+
+export interface TopicStudy {
+  topic: string;
+  isSuggestedTopic: boolean;
+  verses: TopicVerse[];
+  outline: {
+    introduction: string;
+    points: OutlinePoint[];
+    reflectionQuestions: string[];
+    closingReminder: string;
+  };
+  disclaimer: string;
+}

@@ -1,4 +1,4 @@
-import type { Explanation, Reflection, ReflectionPrompts } from "../types/study";
+import type { Explanation, Reflection, ReflectionPrompts, TopicStudy, TopicSuggestion } from "../types/study";
 import { apiGet, apiPost, apiRequest } from "./client";
 
 export const studyApi = {
@@ -11,6 +11,11 @@ export const studyApi = {
       `/api/study/reflection-prompts?from=${encodeURIComponent(from)}&to=${encodeURIComponent(to)}`,
       signal,
     ),
+
+  topicSuggestions: (signal?: AbortSignal) => apiGet<TopicSuggestion[]>("/api/study/topics", signal),
+
+  /** Verses on a topic with their tafsir, plus study notes built only from them. */
+  topic: (topic: string) => apiPost<TopicStudy>("/api/study/topic", { topic }),
 };
 
 export const reflectionsApi = {

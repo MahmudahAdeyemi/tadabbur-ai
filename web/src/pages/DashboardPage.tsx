@@ -71,6 +71,12 @@ export function DashboardPage() {
           )}
         </article>
 
+        <Link to="/app/topics" className="card card--link card--feature">
+          <p className="eyebrow">Topic Study · Khutbah Prep</p>
+          <h3>Prepare a talk or study a theme</h3>
+          <p className="muted small">Verses on any topic, with their tafsir and an outline.</p>
+        </Link>
+
         <div className="card-row">
           <Link to="/app/reflections" className="card card--link">
             <h3>My reflections</h3>

@@ -3,6 +3,7 @@ import { DashboardPage } from "../pages/DashboardPage";
 import { JournalPage } from "../pages/JournalPage";
 import { OnboardingPage } from "../pages/OnboardingPage";
 import { SessionPage } from "../pages/SessionPage";
+import { TopicStudyPage } from "../pages/TopicStudyPage";
 import { LandingPage } from "../pages/LandingPage";
 import { LoginPage } from "../pages/LoginPage";
 import { ReadPage } from "../pages/ReadPage";
@@ -34,6 +35,7 @@ export const router = createBrowserRouter([
           { path: "session", element: <SessionPage /> },
           { path: "read", element: <ReadPage /> },
           { path: "reflections", element: <JournalPage /> },
+          { path: "topics", element: <TopicStudyPage /> },
         ],
       },
     ],
