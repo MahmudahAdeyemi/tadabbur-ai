@@ -101,7 +101,7 @@ label { font-weight: 600; font-size: 0.9rem; }
 .eyebrow { color: var(--accent); font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; font-size: 0.8rem; margin: 0; }
 .lead { font-size: 1.15rem; color: var(--muted); }
 .landing__actions { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin: 24px 0 8px; }
-.features { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-top: 56px; }
+.features { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 760px; gap: 16px; margin-top: 56px; }
 .feature { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; }
 .feature h3 { margin: 0 0 6px; color: var(--accent); }
 .feature p { margin: 0; color: var(--muted); }
@@ -439,3 +439,6 @@ select {
 .page-verse .hint__words { font-size: 1.4rem; order: 2; align-self: auto; }
 .page-verse p { margin-top: 2px; margin-bottom: 2px; }
 .page-verse .page-verse__arabic { line-height: 1.9; }
+/* Hint words always sit on the right (Arabic reads right to left), with or without the Reveal button */
+.page-verse .hint__words { margin-left: auto; }
+@media (max-width: 600px) { .features { grid-template-columns: 1fr; } }
