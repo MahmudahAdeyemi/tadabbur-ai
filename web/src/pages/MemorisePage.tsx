@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
-import { useSearchParams } from "react-router";
+import { Link, useSearchParams } from "react-router";
 import { memoriseApi } from "../api/memorise";
+import { revisionApi } from "../api/revision";
 import { ProgressBar } from "../components/ProgressBar";
 import { useLoad } from "../hooks/useLoad";
 import type { MemorisationStatus, MemoriseSection, MemoriseVerse } from "../types/memorise";
@@ -18,6 +19,7 @@ export function MemorisePage() {
   const from = Number(params.get("from") ?? 1) || 1;
 
   const { state: surahs } = useLoad((signal) => memoriseApi.surahs(signal));
+  const { state: hifz } = useLoad((signal) => revisionApi.overview(signal));
   const { state, setState } = useLoad((signal) => memoriseApi.section(surah, from, signal), [surah, from]);
 
   const [mode, setMode] = useState<Mode>("listen");
@@ -86,7 +88,13 @@ export function MemorisePage() {
     <>
       <p className="eyebrow">Memorise</p>
       <h1>Memorise the Quran</h1>
-      <p className="muted">Listen, practise from memory, then mark each verse.</p>
+      <p className="muted">Listen, practise from memory, then mark each verse. Memorised verses join your revision the next day.</p>
+      {hifz.status === "ready" && hifz.data.hasProfile && (
+        <p className="notice small">
+          With {hifz.data.dailyMinutes} minutes a day, aim for about <strong>{hifz.data.newVersesPerDay} new verses</strong> today,
+          after your <Link to="/app/revise">revision</Link>. Little and steady beats a lot at once.
+        </p>
+      )}
 
       <section className="memorise-picker">
         <label htmlFor="surah">Surah</label>

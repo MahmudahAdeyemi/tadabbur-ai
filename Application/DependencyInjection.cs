@@ -1,4 +1,6 @@
+using Application.Bookmarks;
 using Application.Memorisation;
+using Application.Revision;
 using Application.Quran;
 using Application.Reading;
 using Application.Reflections;
@@ -19,6 +21,8 @@ public static class DependencyInjection
         services.AddScoped<IStudyAssistantService, StudyAssistantService>();
         services.AddScoped<ITopicStudyService, TopicStudyService>();
         services.AddScoped<IMemorisationService, MemorisationService>();
+        services.AddScoped<IRevisionService, RevisionService>();
+        services.AddScoped<IBookmarkService, BookmarkService>();
         return services;
     }
 }

@@ -1,3 +1,4 @@
+using Application.Revision;
 using Infrastructure.Identity;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
@@ -14,16 +15,20 @@ namespace Api.Controllers;
 [Route("api/auth")]
 public sealed class AuthController(
     UserManager<ApplicationUser> userManager,
-    SignInManager<ApplicationUser> signInManager) : ControllerBase
+    SignInManager<ApplicationUser> signInManager,
+    IRevisionService revision) : ControllerBase
 {
     /// <summary>Creates a fresh demo account and signs in to it. Returns the same tokens as /api/auth/login.</summary>
     [HttpPost("demo")]
     [AllowAnonymous]
     [EnableRateLimiting(RateLimits.Demo)]
     [ProducesResponseType(StatusCodes.Status200OK)]
-    public async Task<IActionResult> Demo()
+    public async Task<IActionResult> Demo(CancellationToken cancellationToken)
     {
         var demo = await DemoAccounts.CreateAsync(userManager);
+
+        // Demo accounts start with a sample hifz (Juz 29–30) so the revision features have something to show.
+        await revision.SeedSampleAsync(demo.Id, cancellationToken);
 
         // Writing a bearer sign-in produces the token JSON response.
         signInManager.AuthenticationScheme = IdentityConstants.BearerScheme;

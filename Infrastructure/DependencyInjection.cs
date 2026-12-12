@@ -1,8 +1,10 @@
+using Application.Bookmarks;
 using Application.Common;
 using Application.Memorisation;
 using Application.Quran;
 using Application.Reading;
 using Application.Reflections;
+using Application.Revision;
 using Application.Study;
 using Infrastructure.Common;
 using Infrastructure.Gemini;
@@ -90,6 +92,8 @@ public static class DependencyInjection
         services.AddScoped<IReadingPlanRepository, ReadingPlanRepository>();
         services.AddScoped<IReflectionRepository, ReflectionRepository>();
         services.AddScoped<IMemorisationRepository, MemorisationRepository>();
+        services.AddScoped<IRevisionRepository, RevisionRepository>();
+        services.AddScoped<IBookmarkRepository, BookmarkRepository>();
     }
 
     private static void AddIdentity(IServiceCollection services)

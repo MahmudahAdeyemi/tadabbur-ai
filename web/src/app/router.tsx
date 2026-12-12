@@ -1,5 +1,10 @@
 import { createBrowserRouter, Navigate } from "react-router";
+import { BookmarksPage } from "../pages/BookmarksPage";
 import { DashboardPage } from "../pages/DashboardPage";
+import { HifzSetupPage } from "../pages/HifzSetupPage";
+import { ListenPage } from "../pages/ListenPage";
+import { RevisePage } from "../pages/RevisePage";
+import { RevisePageSession } from "../pages/RevisePageSession";
 import { JournalPage } from "../pages/JournalPage";
 import { OnboardingPage } from "../pages/OnboardingPage";
 import { SessionPage } from "../pages/SessionPage";
@@ -38,6 +43,11 @@ export const router = createBrowserRouter([
           { path: "reflections", element: <JournalPage /> },
           { path: "topics", element: <TopicStudyPage /> },
           { path: "memorise", element: <MemorisePage /> },
+          { path: "hifz/setup", element: <HifzSetupPage /> },
+          { path: "revise", element: <RevisePage /> },
+          { path: "revise/:page", element: <RevisePageSession /> },
+          { path: "listen", element: <ListenPage /> },
+          { path: "bookmarks", element: <BookmarksPage /> },
         ],
       },
     ],

@@ -1,7 +1,9 @@
 using Application.Common;
 using Application.Quran;
+using Application.Revision;
 using Domain.Memorisation;
 using Domain.Quran;
+using Domain.Revision;
 
 namespace Application.Memorisation;
 
@@ -64,6 +66,7 @@ public sealed class MemorisationService(
     IMemorisationRepository entries,
     IVerseStudyService verses,
     IRecitationAudio audio,
+    IRevisionRepository revision,
     ICurrentUser currentUser,
     IClock clock) : IMemorisationService
 {
@@ -122,7 +125,17 @@ public sealed class MemorisationService(
         if (existing is null) entries.Add(MemorisationEntry.Create(userId, key, request.Status, clock.UtcNow));
         else existing.SetStatus(request.Status, clock.UtcNow);
 
+        // A newly memorised verse puts its page into the revision cycle, first due tomorrow,
+        // so new memorisation (sabaq) flows straight into muraja'ah.
+        if (request.Status == MemorisationStatus.Memorised)
+        {
+            var page = MushafPages.PageOf(key);
+            if (await revision.GetPageAsync(userId, page, cancellationToken) is null)
+                revision.AddPage(RevisionPage.Create(userId, page, clock.Today.AddDays(1)));
+        }
+
         await entries.SaveChangesAsync(cancellationToken);
+        await revision.SaveChangesAsync(cancellationToken);
     }
 
     public async Task<MemorisationProgressDto> GetProgressAsync(CancellationToken cancellationToken = default)

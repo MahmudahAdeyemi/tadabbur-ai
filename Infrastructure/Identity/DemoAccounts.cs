@@ -5,7 +5,7 @@ namespace Infrastructure.Identity;
 
 /// <summary>
 /// Creates a fresh, private demo account for each "Try the demo" click, so every visitor
-/// (e.g. each judge) starts from onboarding and never sees anyone else's reflections.
+/// (e.g. each judge) gets their own data and never sees anyone else's reflections.
 /// </summary>
 public static class DemoAccounts
 {

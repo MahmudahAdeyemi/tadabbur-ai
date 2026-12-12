@@ -8,11 +8,12 @@ export function LandingPage() {
   return (
     <main className="landing">
       <section className="landing__hero">
-        <p className="eyebrow">Your daily Quran companion</p>
-        <h1>Read. Understand. Reflect.</h1>
+        <p className="eyebrow">For huffaz and busy memorisers</p>
+        <h1>Keep the Quran you've memorised.</h1>
         <p className="lead">
-          Tadabbur AI gives you a short daily reading, explains each verse from trusted tafsir with its
-          sources shown, and helps you reflect on what it means for your life.
+          Tell Tadabbur AI what you know by heart and how many minutes you have. Each day it gives you the right
+          pages to revise. Weak pages come back sooner and strong ones later, so nothing slips away. When you
+          want to understand what you recite, it explains each verse from trusted tafsir.
         </p>
         {user ? (
           <div className="landing__actions">
@@ -33,16 +34,20 @@ export function LandingPage() {
 
       <section className="features">
         <div className="feature">
-          <h3>A daily session</h3>
-          <p>A small portion each day, sized to the time you have.</p>
+          <h3>Daily muraja'ah</h3>
+          <p>Page-by-page revision from the Madani mushaf, sized to 5, 10 or 30 minutes. Rate each page and the schedule adapts.</p>
         </div>
         <div className="feature">
-          <h3>Grounded explanations</h3>
-          <p>Every explanation is based on real tafsir and shows where it came from.</p>
+          <h3>Test yourself</h3>
+          <p>See only the first words of each verse, recite, then reveal to check. A 30-juz map shows where you're strong.</p>
         </div>
         <div className="feature">
-          <h3>Private reflections</h3>
-          <p>Write what a passage means to you. Only you can see it.</p>
+          <h3>Listen on the go</h3>
+          <p>Too busy to sit down? Play today's pages back to back, with repeats for memorising new verses.</p>
+        </div>
+        <div className="feature">
+          <h3>Understand what you recite</h3>
+          <p>Explanations grounded in real tafsir with sources shown, topic study for talks, and a private journal.</p>
         </div>
       </section>
     </main>

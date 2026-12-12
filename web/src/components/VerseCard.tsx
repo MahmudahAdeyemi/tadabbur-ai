@@ -1,12 +1,14 @@
 import DOMPurify from "dompurify";
-import { useMemo } from "react";
+import { useMemo, type ReactNode } from "react";
 import type { VerseStudy } from "../types/quran";
 
 interface VerseCardProps {
   verse: VerseStudy;
+  /** Buttons shown in the card header, e.g. a bookmark button. */
+  actions?: ReactNode;
 }
 
-export function VerseCard({ verse }: VerseCardProps) {
+export function VerseCard({ verse, actions }: VerseCardProps) {
   // Tafsir arrives as HTML from the source. Sanitise it so no scripts or unsafe markup can run.
   const safeTafsirHtml = useMemo(
     () => (verse.tafsir ? DOMPurify.sanitize(verse.tafsir.html) : ""),
@@ -17,6 +19,7 @@ export function VerseCard({ verse }: VerseCardProps) {
     <article className="verse-card">
       <header className="verse-card__header">
         <span className="verse-card__key">{verse.verseKey}</span>
+        {actions && <span className="verse-card__actions">{actions}</span>}
       </header>
 
       {/* Arabic text is shown exactly as received. */}

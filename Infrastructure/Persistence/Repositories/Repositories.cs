@@ -1,9 +1,13 @@
+using Application.Bookmarks;
 using Application.Memorisation;
 using Application.Reading;
 using Application.Reflections;
+using Application.Revision;
+using Domain.Bookmarks;
 using Domain.Memorisation;
 using Domain.Reading;
 using Domain.Reflections;
+using Domain.Revision;
 using Microsoft.EntityFrameworkCore;
 
 namespace Infrastructure.Persistence.Repositories;
@@ -63,6 +67,44 @@ public sealed class MemorisationRepository(AppDbContext db) : IMemorisationRepos
         db.MemorisationEntries.CountAsync(e => e.UserId == userId && e.Status == MemorisationStatus.Memorised, cancellationToken);
 
     public void Add(MemorisationEntry entry) => db.MemorisationEntries.Add(entry);
+
+    public Task SaveChangesAsync(CancellationToken cancellationToken = default) => db.SaveChangesAsync(cancellationToken);
+}
+
+public sealed class RevisionRepository(AppDbContext db) : IRevisionRepository
+{
+    public Task<HifzProfile?> GetProfileAsync(Guid userId, CancellationToken cancellationToken = default) =>
+        db.HifzProfiles.SingleOrDefaultAsync(p => p.UserId == userId, cancellationToken);
+
+    public void AddProfile(HifzProfile profile) => db.HifzProfiles.Add(profile);
+
+    public async Task<IReadOnlyList<RevisionPage>> ListPagesAsync(Guid userId, CancellationToken cancellationToken = default) =>
+        await db.RevisionPages.Where(p => p.UserId == userId).OrderBy(p => p.Page).ToListAsync(cancellationToken);
+
+    public Task<RevisionPage?> GetPageAsync(Guid userId, int page, CancellationToken cancellationToken = default) =>
+        db.RevisionPages.SingleOrDefaultAsync(p => p.UserId == userId && p.Page == page, cancellationToken);
+
+    public void AddPage(RevisionPage page) => db.RevisionPages.Add(page);
+
+    public void RemovePage(RevisionPage page) => db.RevisionPages.Remove(page);
+
+    public Task SaveChangesAsync(CancellationToken cancellationToken = default) => db.SaveChangesAsync(cancellationToken);
+}
+
+public sealed class BookmarkRepository(AppDbContext db) : IBookmarkRepository
+{
+    public async Task<IReadOnlyList<Bookmark>> ListAsync(Guid userId, CancellationToken cancellationToken = default) =>
+        await db.Bookmarks.AsNoTracking()
+            .Where(b => b.UserId == userId)
+            .OrderByDescending(b => b.CreatedAt)
+            .ToListAsync(cancellationToken);
+
+    public Task<Bookmark?> GetAsync(Guid userId, int surah, int verse, CancellationToken cancellationToken = default) =>
+        db.Bookmarks.SingleOrDefaultAsync(b => b.UserId == userId && b.Surah == surah && b.Verse == verse, cancellationToken);
+
+    public void Add(Bookmark bookmark) => db.Bookmarks.Add(bookmark);
+
+    public void Remove(Bookmark bookmark) => db.Bookmarks.Remove(bookmark);
 
     public Task SaveChangesAsync(CancellationToken cancellationToken = default) => db.SaveChangesAsync(cancellationToken);
 }

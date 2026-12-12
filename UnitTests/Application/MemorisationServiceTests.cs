@@ -3,6 +3,7 @@ using Application.Memorisation;
 using Application.Quran;
 using Domain.Memorisation;
 using Domain.Quran;
+using UnitTests.Fakes;
 
 namespace UnitTests.Application;
 
@@ -51,11 +52,27 @@ public class MemorisationServiceTests
         public string? UrlFor(VerseKey verse) => $"https://cdn/{verse.Surah:D3}{verse.Verse:D3}.mp3";
     }
 
+    private static RevisionStore LastRevision = new();
+
     private static (MemorisationService Service, Store Store, FakeClock Clock) Create()
     {
         var store = new Store();
         var clock = new FakeClock();
-        return (new MemorisationService(store, new FakeVerses(), new FakeAudio(), new FakeUser(), clock), store, clock);
+        LastRevision = new RevisionStore();
+        return (new MemorisationService(store, new FakeVerses(), new FakeAudio(), LastRevision, new FakeUser(), clock), store, clock);
+    }
+
+    [Fact]
+    public async Task Memorising_a_verse_puts_its_page_into_revision_from_tomorrow()
+    {
+        var (service, _, clock) = Create();
+        await service.SetStatusAsync("67:1", new SetStatusRequest(MemorisationStatus.Memorised));
+        await service.SetStatusAsync("67:2", new SetStatusRequest(MemorisationStatus.Memorised)); // same page, not added twice
+        await service.SetStatusAsync("1:1", new SetStatusRequest(MemorisationStatus.NeedsPractice)); // not memorised: no page
+
+        var page = Assert.Single(LastRevision.Pages);
+        Assert.Equal(562, page.Page); // Al-Mulk starts on page 562
+        Assert.Equal(clock.Today.AddDays(1), page.DueOn);
     }
 
     [Fact]
