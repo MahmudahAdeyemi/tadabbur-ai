@@ -11,6 +11,7 @@ using Infrastructure.Persistence;
 using Infrastructure.Persistence.Repositories;
 using Infrastructure.QuranFoundation;
 using Infrastructure.Recitation;
+using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
@@ -93,6 +94,11 @@ public static class DependencyInjection
 
     private static void AddIdentity(IServiceCollection services)
     {
+        // Token-protection keys live in the database, so a server restart doesn't log everyone out.
+        services.AddDataProtection()
+            .SetApplicationName("tadabbur-ai")
+            .PersistKeysToDbContext<AppDbContext>();
+
         // Email + password accounts with bearer tokens (used by the React app).
         services
             .AddIdentityApiEndpoints<ApplicationUser>(options =>

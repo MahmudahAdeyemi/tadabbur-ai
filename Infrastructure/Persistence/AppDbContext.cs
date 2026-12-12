@@ -2,6 +2,7 @@ using Domain.Memorisation;
 using Domain.Reading;
 using Domain.Reflections;
 using Infrastructure.Identity;
+using Microsoft.AspNetCore.DataProtection.EntityFrameworkCore;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
@@ -13,8 +14,11 @@ namespace Infrastructure.Persistence;
 /// our own tables (reading plans, reflections...) will be added here as DbSets.
 /// </summary>
 public sealed class AppDbContext(DbContextOptions<AppDbContext> options)
-    : IdentityDbContext<ApplicationUser, IdentityRole<Guid>, Guid>(options)
+    : IdentityDbContext<ApplicationUser, IdentityRole<Guid>, Guid>(options), IDataProtectionKeyContext
 {
+    /// <summary>Keys that protect login tokens. Kept in the database so logins survive restarts and redeploys.</summary>
+    public DbSet<DataProtectionKey> DataProtectionKeys => Set<DataProtectionKey>();
+
     public DbSet<ReadingPlan> ReadingPlans => Set<ReadingPlan>();
     public DbSet<Reflection> Reflections => Set<Reflection>();
     public DbSet<MemorisationEntry> MemorisationEntries => Set<MemorisationEntry>();
