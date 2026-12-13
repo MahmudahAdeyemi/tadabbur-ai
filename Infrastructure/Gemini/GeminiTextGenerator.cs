@@ -17,11 +17,33 @@ public sealed class GeminiTextGenerator(
     IOptions<GeminiOptions> options,
     ILogger<GeminiTextGenerator> logger) : IAiTextGenerator
 {
+    // Set once Gemini has rejected our thinking setting (e.g. a model that doesn't support it),
+    // so later requests don't pay for a failed attempt first.
+    private static volatile bool thinkingRejected;
+
     public async Task<string> GenerateJsonAsync(AiRequest request, CancellationToken cancellationToken = default)
     {
         var opts = options.Value;
         if (string.IsNullOrWhiteSpace(opts.ApiKey))
             throw new AiUnavailableException("The AI isn't set up yet. Add the Gemini API key with dotnet user-secrets.");
+
+        var useThinking = !string.IsNullOrWhiteSpace(opts.ThinkingLevel) && !thinkingRejected;
+        try
+        {
+            return await SendAsync(request, opts, useThinking, cancellationToken);
+        }
+        catch (ThinkingConfigRejectedException)
+        {
+            logger.LogWarning("Gemini rejected thinkingLevel '{Level}' for model {Model}; retrying without it", opts.ThinkingLevel, opts.Model);
+            thinkingRejected = true;
+            return await SendAsync(request, opts, includeThinking: false, cancellationToken);
+        }
+    }
+
+    private sealed class ThinkingConfigRejectedException : Exception;
+
+    private async Task<string> SendAsync(AiRequest request, GeminiOptions opts, bool includeThinking, CancellationToken cancellationToken)
+    {
 
         var body = new JsonObject
         {
@@ -43,9 +65,10 @@ public sealed class GeminiTextGenerator(
             },
         };
 
-        if (!string.IsNullOrWhiteSpace(opts.ThinkingLevel))
+        if (includeThinking)
         {
-            body["generationConfig"]!["thinkingConfig"] = new JsonObject { ["thinkingLevel"] = opts.ThinkingLevel };
+            // The REST API expects the enum name, e.g. "MINIMAL".
+            body["generationConfig"]!["thinkingConfig"] = new JsonObject { ["thinkingLevel"] = opts.ThinkingLevel!.Trim().ToUpperInvariant() };
         }
 
         using var message = new HttpRequestMessage(HttpMethod.Post, $"models/{Uri.EscapeDataString(opts.Model)}:generateContent")
@@ -76,6 +99,9 @@ public sealed class GeminiTextGenerator(
             {
                 var error = await response.Content.ReadAsStringAsync(cancellationToken);
                 logger.LogWarning("Gemini returned {Status}: {Body}", (int)response.StatusCode, error);
+
+                if (includeThinking && response.StatusCode == HttpStatusCode.BadRequest)
+                    throw new ThinkingConfigRejectedException();
 
                 throw new AiUnavailableException(response.StatusCode switch
                 {
