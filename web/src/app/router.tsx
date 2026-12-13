@@ -5,6 +5,7 @@ import { HifzSetupPage } from "../pages/HifzSetupPage";
 import { ListenPage } from "../pages/ListenPage";
 import { RevisePage } from "../pages/RevisePage";
 import { RevisePageSession } from "../pages/RevisePageSession";
+import { SurahReaderPage } from "../pages/SurahReaderPage";
 import { JournalPage } from "../pages/JournalPage";
 import { OnboardingPage } from "../pages/OnboardingPage";
 import { SessionPage } from "../pages/SessionPage";
@@ -40,6 +41,7 @@ export const router = createBrowserRouter([
           { path: "onboarding", element: <OnboardingPage /> },
           { path: "session", element: <SessionPage /> },
           { path: "read", element: <ReadPage /> },
+          { path: "read/:surah", element: <SurahReaderPage /> },
           { path: "reflections", element: <JournalPage /> },
           { path: "topics", element: <TopicStudyPage /> },
           { path: "memorise", element: <MemorisePage /> },

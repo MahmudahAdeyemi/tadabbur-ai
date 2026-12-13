@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import { authApi } from "../api/auth";
+import { clearLastRead } from "../api/reader";
 import { setSessionExpiredHandler, toStoredTokens, type TokenResponse } from "../api/client";
 import type { CurrentUser } from "../types/auth";
 import { AuthContext, type AuthContextValue } from "./AuthContext";
@@ -11,6 +12,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const logout = useCallback(() => {
     tokenStorage.clear();
+    clearLastRead(); // the next person on this browser shouldn't see where you were reading
     setUser(null);
   }, []);
 

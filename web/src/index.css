@@ -442,3 +442,52 @@ select {
 /* Hint words always sit on the right (Arabic reads right to left), with or without the Reveal button */
 .page-verse .hint__words { margin-left: auto; }
 @media (max-width: 600px) { .features { grid-template-columns: 1fr; } }
+
+/* ---------- Quran reader ---------- */
+.continue-card { display: block; margin-bottom: 16px; }
+.continue-card h3 { margin: 4px 0; }
+.reader-tools { display: flex; flex-wrap: wrap; gap: 10px; margin: 8px 0 12px; }
+.reader-search { flex: 2 1 260px; }
+.reader-search input, .reader-goto input { width: 100%; }
+.reader-goto { flex: 1 1 220px; display: flex; gap: 8px; }
+.surah-list { list-style: none; padding: 0; margin: 8px 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 8px; }
+.surah-row {
+  display: flex; align-items: center; gap: 12px; padding: 12px 14px;
+  background: var(--card); border: 1px solid var(--border); border-radius: 12px; color: var(--text); text-decoration: none;
+}
+.surah-row:hover { border-color: var(--accent); }
+.surah-row__num {
+  flex: none; width: 36px; height: 36px; border-radius: 10px; display: flex; align-items: center; justify-content: center;
+  background: var(--accent-soft); color: var(--accent); font-weight: 700; font-size: 0.9rem;
+}
+.surah-row__main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.surah-row__name { font-weight: 700; }
+.surah-row__meta { color: var(--muted); font-size: 0.8rem; }
+.surah-row__arabic { font-size: 1.3rem; color: var(--accent); white-space: nowrap; }
+
+.surah-header { text-align: center; }
+.surah-header h1 { margin: 0 0 4px; }
+.surah-header__arabic { font-size: 2.2rem; margin: 0; color: var(--accent); }
+.reader-toolbar { justify-content: space-between; }
+.reader-verses { padding: 8px 20px; }
+.bismillah { text-align: center; font-size: 1.8rem; margin: 12px 0 4px; }
+.reader-verse { padding: 14px 0; border-bottom: 1px solid var(--border); scroll-margin-top: 80px; }
+.reader-verse--playing { background: var(--accent-soft); margin: 0 -20px; padding: 14px 20px; }
+.reader-verse--target { box-shadow: inset 4px 0 0 var(--accent); padding-left: 12px; }
+.reader-verse__arabic { font-size: 1.75rem; line-height: 2.2; text-align: right; margin: 0 0 6px; }
+.ayah-number {
+  display: inline-flex; align-items: center; justify-content: center; min-width: 1.6em; height: 1.6em; padding: 0 0.2em;
+  border: 1.5px solid var(--accent); border-radius: 999px; font-size: 0.6em; color: var(--accent); vertical-align: middle;
+}
+.reader-verse__translation { margin: 0 0 8px; color: var(--text); line-height: 1.6; }
+.reader-verse__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.reader-verse__actions .verse-card__key { margin-right: auto; }
+.reader-verse__actions .explain { flex-basis: 100%; }
+.page-marker { display: flex; align-items: center; gap: 10px; margin: 6px 0; color: var(--muted); font-size: 0.75rem; }
+.page-marker::before, .page-marker::after { content: ""; flex: 1; border-top: 1px dashed var(--border); }
+@media (max-width: 600px) {
+  .surah-list { grid-template-columns: 1fr; }
+  .reader-verse__arabic { font-size: 1.5rem; }
+  .reader-verses { padding: 4px 14px; }
+  .reader-verse--playing { margin: 0 -14px; padding: 14px; }
+}

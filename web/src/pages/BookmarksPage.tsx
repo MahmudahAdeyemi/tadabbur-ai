@@ -49,7 +49,7 @@ export function BookmarksPage() {
                 {b.note && <p className="small">{b.note}</p>}
               </div>
               <div className="bookmark-item__actions">
-                <Link to={`/app/read?verse=${b.verseKey}`} className="btn btn--small btn--secondary">Read &amp; explain</Link>
+                <Link to={`/app/read/${b.surah}?verse=${b.verse}`} className="btn btn--small btn--secondary">Open in reader</Link>
                 <Link to={`/app/revise/${b.page}`} className="btn btn--small btn--secondary">Revise page {b.page}</Link>
                 <button type="button" className="btn btn--small btn--ghost" onClick={() => void remove(b.verseKey)}>Remove</button>
               </div>

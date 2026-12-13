@@ -21,6 +21,9 @@ Built for the BuildGood Ramadan Global Buildathon 2026.
   hidden text for reciting along.
 - **30-juz strength map**: every juz coloured by its pages' last ratings, with how many pages are due.
 - **Bookmarks** on any verse while reading or revising.
+- **Quran reader**: all 114 surahs (Arabic name, meaning, Meccan/Medinan, verse count) with search and go-to-verse.
+  Open a surah and read straight through: Arabic with verse markers, translation toggle, page markers,
+  continuous recitation from any verse, bookmark and Explain on every verse, and "Continue reading".
 - **Onboarding**: three questions (goal, daily time, language) create a personal reading plan.
 - **Daily session**: read today's portion → tap *Explain this verse* → reflect → complete.
 - **Explain this verse**: Gemini explains the verse **using only its tafsir** (Ibn Kathir), shows the source,

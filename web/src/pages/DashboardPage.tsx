@@ -83,8 +83,8 @@ export function DashboardPage() {
             <p className="muted small">Your private journal</p>
           </Link>
           <Link to="/app/read" className="card card--link">
-            <h3>Free reading</h3>
-            <p className="muted small">Open any verse</p>
+            <h3>Read the Quran</h3>
+            <p className="muted small">All 114 surahs, with recitation</p>
           </Link>
         </div>
       </section>
