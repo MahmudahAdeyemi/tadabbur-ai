@@ -22,5 +22,12 @@ public sealed class GeminiOptions
     /// </summary>
     public string? ThinkingLevel { get; set; } = "minimal";
 
-    public int TimeoutSeconds { get; set; } = 75;
+    /// <summary>
+    /// Tried once when the main model is overloaded, over quota, missing or too slow.
+    /// Flash-Lite is faster and usually less busy on the free tier. Leave empty to turn off.
+    /// </summary>
+    public string? FallbackModel { get; set; } = "gemini-flash-lite-latest";
+
+    /// <summary>Per attempt; with the fallback, a request can take up to twice this.</summary>
+    public int TimeoutSeconds { get; set; } = 45;
 }

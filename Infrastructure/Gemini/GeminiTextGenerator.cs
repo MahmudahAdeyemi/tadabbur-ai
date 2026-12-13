@@ -17,9 +17,8 @@ public sealed class GeminiTextGenerator(
     IOptions<GeminiOptions> options,
     ILogger<GeminiTextGenerator> logger) : IAiTextGenerator
 {
-    // Set once Gemini has rejected our thinking setting (e.g. a model that doesn't support it),
-    // so later requests don't pay for a failed attempt first.
-    private static volatile bool thinkingRejected;
+    // Models that have rejected our thinking setting, so later requests to them skip it.
+    private static readonly System.Collections.Concurrent.ConcurrentDictionary<string, bool> ThinkingRejected = new();
 
     public async Task<string> GenerateJsonAsync(AiRequest request, CancellationToken cancellationToken = default)
     {
@@ -27,24 +26,54 @@ public sealed class GeminiTextGenerator(
         if (string.IsNullOrWhiteSpace(opts.ApiKey))
             throw new AiUnavailableException("The AI isn't set up yet. Add the Gemini API key with dotnet user-secrets.");
 
-        var useThinking = !string.IsNullOrWhiteSpace(opts.ThinkingLevel) && !thinkingRejected;
         try
         {
-            return await SendAsync(request, opts, useThinking, cancellationToken);
+            return await TryModelAsync(request, opts, opts.Model, cancellationToken);
+        }
+        catch (ModelUnavailableException ex) when (HasFallback(opts))
+        {
+            // The main model is overloaded, over quota or too slow: try the backup model once.
+            logger.LogWarning("Gemini model {Model} failed ({Reason}); trying {Fallback}", opts.Model, ex.Message, opts.FallbackModel);
+            try
+            {
+                return await TryModelAsync(request, opts, opts.FallbackModel!, cancellationToken);
+            }
+            catch (ModelUnavailableException fallbackEx)
+            {
+                throw new AiUnavailableException(fallbackEx.Message, fallbackEx);
+            }
+        }
+        catch (ModelUnavailableException ex)
+        {
+            throw new AiUnavailableException(ex.Message, ex);
+        }
+    }
+
+    private static bool HasFallback(GeminiOptions opts) =>
+        !string.IsNullOrWhiteSpace(opts.FallbackModel) && !string.Equals(opts.FallbackModel, opts.Model, StringComparison.OrdinalIgnoreCase);
+
+    private async Task<string> TryModelAsync(AiRequest request, GeminiOptions opts, string model, CancellationToken cancellationToken)
+    {
+        var useThinking = !string.IsNullOrWhiteSpace(opts.ThinkingLevel) && !ThinkingRejected.ContainsKey(model);
+        try
+        {
+            return await SendAsync(request, opts, model, useThinking, cancellationToken);
         }
         catch (ThinkingConfigRejectedException)
         {
-            logger.LogWarning("Gemini rejected thinkingLevel '{Level}' for model {Model}; retrying without it", opts.ThinkingLevel, opts.Model);
-            thinkingRejected = true;
-            return await SendAsync(request, opts, includeThinking: false, cancellationToken);
+            logger.LogWarning("Gemini rejected thinkingLevel '{Level}' for model {Model}; retrying without it", opts.ThinkingLevel, model);
+            ThinkingRejected[model] = true;
+            return await SendAsync(request, opts, model, includeThinking: false, cancellationToken);
         }
     }
 
     private sealed class ThinkingConfigRejectedException : Exception;
 
-    private async Task<string> SendAsync(AiRequest request, GeminiOptions opts, bool includeThinking, CancellationToken cancellationToken)
-    {
+    /// <summary>A failure worth trying another model for: overloaded, over quota, too slow or unreachable.</summary>
+    private sealed class ModelUnavailableException(string message, Exception? inner = null) : Exception(message, inner);
 
+    private async Task<string> SendAsync(AiRequest request, GeminiOptions opts, string model, bool includeThinking, CancellationToken cancellationToken)
+    {
         var body = new JsonObject
         {
             ["systemInstruction"] = new JsonObject
@@ -71,7 +100,7 @@ public sealed class GeminiTextGenerator(
             body["generationConfig"]!["thinkingConfig"] = new JsonObject { ["thinkingLevel"] = opts.ThinkingLevel!.Trim().ToUpperInvariant() };
         }
 
-        using var message = new HttpRequestMessage(HttpMethod.Post, $"models/{Uri.EscapeDataString(opts.Model)}:generateContent")
+        using var message = new HttpRequestMessage(HttpMethod.Post, $"models/{Uri.EscapeDataString(model)}:generateContent")
         {
             // Sent as a complete string (with Content-Length), not streamed in chunks.
             Content = new StringContent(body.ToJsonString(), Encoding.UTF8, "application/json"),
@@ -85,12 +114,12 @@ public sealed class GeminiTextGenerator(
         }
         catch (HttpRequestException ex)
         {
-            throw new AiUnavailableException("Couldn't reach the AI service. Please try again.", ex);
+            throw new ModelUnavailableException("Couldn't reach the AI service. Please try again.", ex);
         }
         catch (TaskCanceledException ex) when (!cancellationToken.IsCancellationRequested)
         {
-            logger.LogWarning("Gemini did not answer within {Seconds}s", opts.TimeoutSeconds);
-            throw new AiUnavailableException("The AI took too long to answer. Please try again.", ex);
+            logger.LogWarning("Gemini model {Model} did not answer within {Seconds}s", model, opts.TimeoutSeconds);
+            throw new ModelUnavailableException("The AI took too long to answer. Please try again.", ex);
         }
 
         using (response)
@@ -98,19 +127,21 @@ public sealed class GeminiTextGenerator(
             if (!response.IsSuccessStatusCode)
             {
                 var error = await response.Content.ReadAsStringAsync(cancellationToken);
-                logger.LogWarning("Gemini returned {Status}: {Body}", (int)response.StatusCode, error);
+                logger.LogWarning("Gemini model {Model} returned {Status}: {Body}", model, (int)response.StatusCode, error);
 
                 if (includeThinking && response.StatusCode == HttpStatusCode.BadRequest)
                     throw new ThinkingConfigRejectedException();
 
-                throw new AiUnavailableException(response.StatusCode switch
+                throw response.StatusCode switch
                 {
-                    HttpStatusCode.TooManyRequests => "The AI is busy right now (free quota reached). Please try again in a minute.",
+                    HttpStatusCode.TooManyRequests =>
+                        new ModelUnavailableException("The AI is busy right now (free quota reached). Please try again in a minute."),
                     HttpStatusCode.BadRequest or HttpStatusCode.Forbidden or HttpStatusCode.Unauthorized =>
-                        "The AI rejected the request. Check the Gemini API key and model name.",
-                    HttpStatusCode.NotFound => $"The AI model '{opts.Model}' was not found. Check the model name in appsettings.json.",
-                    _ => "The AI service had a problem. Please try again.",
-                });
+                        new AiUnavailableException("The AI rejected the request. Check the Gemini API key and model name."),
+                    // A missing model is worth trying the backup for too.
+                    HttpStatusCode.NotFound => new ModelUnavailableException($"The AI model '{model}' was not found. Check the model name."),
+                    _ => new ModelUnavailableException("The AI service is busy right now. Please try again in a moment."),
+                };
             }
 
             var result = await response.Content.ReadFromJsonAsync<GenerateContentResponse>(cancellationToken);
