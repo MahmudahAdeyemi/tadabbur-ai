@@ -95,9 +95,9 @@ public class TopicStudyServiceTests
         var result = await Create(new FakeContent(), new FakeAi(_ => Outline("2:153", "50:50")))
             .StudyAsync(new TopicStudyRequest("patience"));
 
-        var point = Assert.Single(result.Outline.Points); // the invented point citing 99:1 is dropped
+        var point = Assert.Single(result.Outline!.Points); // the invented point citing 99:1 is dropped
         Assert.Equal(["2:153"], point.VerseKeys);
-        Assert.DoesNotContain("صبر", result.Outline.ClosingReminder);
+        Assert.DoesNotContain("صبر", result.Outline!.ClosingReminder);
         Assert.Contains("ONLY the verses and tafsir inside <sources>", StudyPromptsAccessor.OutlineSystem);
     }
 
@@ -122,7 +122,7 @@ public class TopicStudyServiceTests
         var ai = new FakeAi(_ => Outline("2:153"));
         var result = await Create(new FakeContent { HasTafsir = false }, ai).StudyAsync(new TopicStudyRequest("patience"));
 
-        Assert.Single(result.Outline.Points);
+        Assert.Single(result.Outline!.Points);
         Assert.All(result.Verses, v => Assert.Null(v.TafsirExcerpt));
         Assert.Contains("No tafsir is available for this verse", ai.Requests[0].UserMessage);
     }
@@ -152,6 +152,24 @@ public class TopicStudyServiceTests
         await service.StudyAsync(new TopicStudyRequest("Gratitude (Shukr)"));
 
         Assert.Single(ai.Requests);
+    }
+
+    [Fact]
+    public async Task If_the_AI_fails_the_verses_and_tafsir_are_still_returned_and_not_cached()
+    {
+        var calls = 0;
+        var ai = new FakeAi(_ => ++calls == 1 ? throw new AiUnavailableException("The AI took too long to answer. Please try again.") : Outline("14:7"));
+        var service = Create(new FakeContent(), ai);
+
+        var first = await service.StudyAsync(new TopicStudyRequest("gratitude"));
+        Assert.Null(first.Outline);
+        Assert.Equal("The AI took too long to answer. Please try again.", first.OutlineError);
+        Assert.NotEmpty(first.Verses);
+        Assert.All(first.Verses, v => Assert.NotNull(v.TafsirExcerpt));
+
+        var second = await service.StudyAsync(new TopicStudyRequest("gratitude")); // tries the AI again
+        Assert.NotNull(second.Outline);
+        Assert.Null(second.OutlineError);
     }
 
     // StudyPrompts is internal; tests can see it through InternalsVisibleTo.

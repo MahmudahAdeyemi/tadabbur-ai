@@ -15,5 +15,12 @@ public sealed class GeminiOptions
 
     public string BaseUrl { get; set; } = "https://generativelanguage.googleapis.com/v1beta/";
 
-    public int TimeoutSeconds { get; set; } = 40;
+    /// <summary>
+    /// How much the model "thinks" before answering (Gemini 3+: minimal, low, medium or high).
+    /// Our answers are grounded summaries of text we provide, so minimal thinking is enough and
+    /// keeps answers fast. Leave empty to use the model's default (e.g. for Gemini 2.5 models).
+    /// </summary>
+    public string? ThinkingLevel { get; set; } = "minimal";
+
+    public int TimeoutSeconds { get; set; } = 75;
 }

@@ -54,11 +54,15 @@ export interface TopicStudy {
   topic: string;
   isSuggestedTopic: boolean;
   verses: TopicVerse[];
-  outline: {
-    introduction: string;
-    points: OutlinePoint[];
-    reflectionQuestions: string[];
-    closingReminder: string;
-  };
+  /** Missing when the AI couldn't write the outline; the verses and tafsir are still there. */
+  outline: TopicOutline | null;
   disclaimer: string;
+  outlineError: string | null;
+}
+
+export interface TopicOutline {
+  introduction: string;
+  points: OutlinePoint[];
+  reflectionQuestions: string[];
+  closingReminder: string;
 }

@@ -31,8 +31,9 @@ public sealed record TopicStudyDto(
     string Topic,
     bool IsSuggestedTopic,
     IReadOnlyList<TopicVerseDto> Verses,
-    TopicOutlineDto Outline,
-    string Disclaimer);
+    TopicOutlineDto? Outline,
+    string Disclaimer,
+    string? OutlineError = null);
 
 public interface ITopicStudyService
 {
@@ -101,8 +102,18 @@ public sealed class TopicStudyService(
         if (grounded.Count == 0)
             throw new ValidationException("We couldn't load the verses for this topic. Please try again or pick another topic.");
 
-        // Step 2: build the outline from those sources only.
-        var outline = await BuildOutlineAsync(displayTopic, grounded, cancellationToken);
+        // Step 2: build the outline from those sources only. If the AI fails, still give the
+        // verses and tafsir (they're useful on their own) and let the user try the outline again.
+        TopicOutlineDto? outline = null;
+        string? outlineError = null;
+        try
+        {
+            outline = await BuildOutlineAsync(displayTopic, grounded, cancellationToken);
+        }
+        catch (AiUnavailableException ex)
+        {
+            outlineError = ex.Message;
+        }
 
         var result = new TopicStudyDto(
             displayTopic,
@@ -116,9 +127,11 @@ public sealed class TopicStudyService(
                 v.TafsirText is null ? null : Truncate(v.TafsirText, DisplayExcerptChars),
                 v.TafsirSource)).ToList(),
             outline,
-            Disclaimer);
+            Disclaimer,
+            outlineError);
 
-        cache.Set(cacheKey, result, CacheFor);
+        // Only keep complete notes; a missing outline should be retried, not cached.
+        if (outline is not null) cache.Set(cacheKey, result, CacheFor);
         return result;
     }
 

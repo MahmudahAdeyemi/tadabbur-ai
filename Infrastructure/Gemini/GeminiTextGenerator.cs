@@ -43,6 +43,11 @@ public sealed class GeminiTextGenerator(
             },
         };
 
+        if (!string.IsNullOrWhiteSpace(opts.ThinkingLevel))
+        {
+            body["generationConfig"]!["thinkingConfig"] = new JsonObject { ["thinkingLevel"] = opts.ThinkingLevel };
+        }
+
         using var message = new HttpRequestMessage(HttpMethod.Post, $"models/{Uri.EscapeDataString(opts.Model)}:generateContent")
         {
             // Sent as a complete string (with Content-Length), not streamed in chunks.
@@ -61,6 +66,7 @@ public sealed class GeminiTextGenerator(
         }
         catch (TaskCanceledException ex) when (!cancellationToken.IsCancellationRequested)
         {
+            logger.LogWarning("Gemini did not answer within {Seconds}s", opts.TimeoutSeconds);
             throw new AiUnavailableException("The AI took too long to answer. Please try again.", ex);
         }
 
